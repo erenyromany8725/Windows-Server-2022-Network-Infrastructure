@@ -1,346 +1,255 @@
-# Windows Server Network Infrastructure
+# Windows Server 2022 – Network Infrastructure Project
 
-### Windows Server 2022 | ITI MCSA Graduation Project
+**ITI MCSA Track | Windows Server 2022**
 
-![Windows Server](https://img.shields.io/badge/Windows%20Server-2022-0078D4?style=for-the-badge&logo=windows)
-![Active Directory](https://img.shields.io/badge/Active%20Directory-ADDS-blue?style=for-the-badge)
-![Networking](https://img.shields.io/badge/Networking-Infrastructure-green?style=for-the-badge)
+A practical Windows Server 2022 infrastructure project demonstrating the design and implementation of a multi-site Windows domain environment for a Headquarter and Alexandria Branch.
+
+---
 
 ## Project Overview
 
-This project focuses on designing and implementing a Windows Server 2022 network infrastructure connecting the ITI headquarters with the Alexandria branch.
+This project was completed as part of the ITI MCSA track. It focuses on implementing and configuring Windows Server services in a simulated enterprise network environment.
 
-The infrastructure is built around an Active Directory forest consisting of a root domain (`ITI.LOCAL`) and a child domain (`ALEX.ITI.LOCAL`).
-
-The project demonstrates practical experience in enterprise network administration, centralized identity management, Group Policy configuration, DNS, IIS web hosting, remote administration, branch-office services, network deployment, and update management.
-
-## Project Objectives
-
-- Design and implement a Windows Server network infrastructure.
-- Configure Active Directory Domain Services (AD DS).
-- Create and manage a root domain and child domain.
-- Apply user-specific Group Policy restrictions.
-- Configure DNS zones and secondary DNS replication.
-- Host multiple websites using IIS.
-- Configure HTTPS using a self-signed SSL certificate.
-- Configure FTP access to IIS log files.
-- Implement delegated Remote Desktop administration.
-- Configure a Read-Only Domain Controller (RODC).
-- Deploy Windows using Windows Deployment Services (WDS).
-- Configure centralized Windows update management using WSUS.
+The infrastructure includes a root domain, a child domain for the Alexandria branch, Active Directory users and computers, Group Policy management, DNS, IIS, FTP, Remote Desktop administration, Read-Only Domain Controller (RODC), Windows Deployment Services (WDS), and Windows Server Update Services (WSUS).
 
 ## Network Architecture
 
-The network consists of the following components:
-
-| Network Area | Components | Purpose |
-|---|---|---|
-| Headquarters | ITI.LOCAL Domain Controller, PC1 | Main Active Directory domain |
-| Alexandria Branch | ALEX.ITI.LOCAL, PC2 | Child domain |
-| Branch Office | RODC, PC3 | Read-only authentication and replication |
-| Web / Workgroup | IIS Server, DNS Server, PC4 | Website hosting and external access |
-| Infrastructure | WDS, WSUS | Operating system deployment and update management |
-
-### Domain Structure
-
-```text
-                         ITI.LOCAL
-                        Root Domain
-                             |
-                    +--------+--------+
-                    |                 |
-                Domain DC            PC1
-                    |
-                ALEX.ITI.LOCAL
-                 Child Domain
-                    |
-                   PC2
-
-
-                  Branch Office
-                       |
-                      RODC
-                       |
-                      PC3
-
-
-              Web / Workgroup Network
-                       |
-                +------+------+
-                |             |
-            IIS Server    DNS Server
-                |
-               PC4
-            (Workgroup)
-
-
-             Infrastructure Services
-                    |       |
-                   WDS     WSUS
-```
-
-## IP Address Configuration
-
-The following IP addresses are taken from the project documentation.
-
-| Device / Server | IP Address |
-|---|---|
-| ITI.LOCAL Domain Controller | `10.158.250.223` |
-| ALEX.ITI.LOCAL Domain Controller | `10.158.250.195` |
-| RODC | `10.158.250.37` |
-| PC1 | `10.158.250.239` |
-| PC2 | `10.158.250.130` |
-| PC3 | `10.158.250.114` |
-| PC4 | `10.158.250.243` |
-| PC5 | `10.158.250.1` |
-| PC6 | `10.158.250.104` |
-| IIS Web Server | `10.158.250.191` |
-| DNS Server | `10.158.250.6` |
-| WDS Server | `192.168.207.128` |
-
-**Note:** Subnet masks, default gateways, and the WSUS server IP were not specified in the original documentation.
-
-## Technologies and Services
-
-| Technology | Description |
-|---|---|
-| Windows Server 2022 | Server operating system |
-| Active Directory (AD DS) | Centralized identity and domain management |
-| Group Policy (GPO) | Centralized user and computer configuration |
-| DNS | Domain and website name resolution |
-| IIS | Web server and FTP hosting |
-| SSL / HTTPS | Secure website access |
-| RODC | Read-Only Domain Controller |
-| DHCP | Network configuration for PXE deployment |
-| WDS | Network-based Windows deployment |
-| WSUS | Centralized Windows update management |
-| RDP | Remote server administration |
+The network consists of a Headquarter environment and an Alexandria Branch connected through a Windows Server domain infrastructure.
 
-## 1. Active Directory and Domain Services
+![Network Architecture](Screenshots/01-Network-Architecture/01-Network-Architecture.png)
 
-Configured an Active Directory environment containing:
+## Technologies Used
 
-- Root domain: `ITI.LOCAL`
-- Child domain: `ALEX.ITI.LOCAL`
-- Domain users and computers.
-- Cross-domain resource access.
-- Centralized authentication and account management.
+- Windows Server 2022
+- Active Directory Domain Services (AD DS)
+- Domain Name System (DNS)
+- Group Policy Objects (GPO)
+- Internet Information Services (IIS)
+- File Transfer Protocol (FTP)
+- Remote Desktop Services
+- Read-Only Domain Controller (RODC)
+- Windows Deployment Services (WDS)
+- Windows Server Update Services (WSUS)
 
-### User Account Scenarios
+---
 
-| User | Domain / Location | Configuration |
-|---|---|---|
-| User1 | ITI.LOCAL | Restricted logon hours on Saturday |
-| User2 | ITI.LOCAL | Delegated Remote Desktop access without Domain Admin membership |
-| User3 | ITI.LOCAL | USB storage and Control Panel restrictions |
-| User4 | ITI.LOCAL | USB storage and Control Panel restrictions with customized desktop |
-| User5 | ITI.LOCAL | Roaming profile |
-| User6 | ALEX.ITI.LOCAL | Access to ITI.LOCAL resources and Web2 |
-| User7 | PC4 Workgroup | Remote administration and FTP access |
-| User8 | ITI.LOCAL / RODC | Delegated logon and shutdown permissions |
-| User9 | ITI.LOCAL | Branch logon with RODC password replication |
+## Implementation and Screenshots
 
-## 2. Group Policy Management (GPO)
+The following sections document the project implementation. Screenshots are organized into folders according to the corresponding technology and configuration area.
 
-Implemented user-specific Group Policy settings to control the Windows environment.
+### 1. Active Directory and Group Policy
 
-### Configurations
+This section demonstrates user account management and the application of different Group Policy settings.
 
-- **Logon Hours:** Restrict User1 from signing in on Saturday.
-- **Remote Desktop Permissions:** Allow User2 to access remote administration without Domain Admin privileges.
-- **USB Restrictions:** Block removable storage access for User3 and User4.
-- **Control Panel Restrictions:** Prevent User3 and User4 from accessing Control Panel.
-- **Desktop Customization:** Apply the ITI Alexandria wallpaper.
-- **Roaming Profiles:** Configure User5 to use a roaming profile.
-- **Software Deployment:** Deploy 7-Zip using Group Policy Software Installation and an MSI package.
+Implemented scenarios include:
 
-## 3. DNS and IIS Web Hosting
+- User logon hours restrictions.
+- Remote Desktop access policy.
+- USB storage restrictions.
+- Control Panel restrictions.
+- Desktop configuration policy.
+- Roaming user profiles.
+- Software deployment through Group Policy.
+- Client-side software installation verification.
 
-Configured a dedicated DNS server and an IIS web server to host two websites.
+**Screenshots**
 
-### DNS Configuration
+![User 1 Logon Hours](Screenshots/02-Active-Directory-GPO/02-User1-Logon-Hours-Test.png)
 
-- Created Web1 and Web2 forward lookup zones.
-- Configured DNS A records pointing to the IIS server.
-- Configured primary-to-secondary DNS zone transfers.
-- Integrated secondary DNS zones into the Active Directory DNS environment.
+![User 2 Remote Desktop Policy](Screenshots/02-Active-Directory-GPO/03-User2-Remote-Desktop-Policy.png)
 
-### IIS Configuration
+![User 2 Remote Access Test](Screenshots/02-Active-Directory-GPO/04-User2-Remote-Access-Test.png)
 
-Hosted two websites on the same IIS server:
+![User 3 USB Storage Restriction](Screenshots/02-Active-Directory-GPO/05-User3-USB-Storage-Restriction.png)
 
-| Website | URL |
-|---|---|
-| Web1 | `http://www.web1.com` |
-| Web2 | `https://www.web2.com` |
+![User 3 Control Panel Restriction](Screenshots/02-Active-Directory-GPO/06-User3-Control-Panel-Restriction.png)
 
-### HTTPS Configuration
+![User 4 Desktop Policy](Screenshots/02-Active-Directory-GPO/07-User4-Desktop-Policy.png)
 
-- Created a self-signed SSL certificate.
-- Prepared the certificate for Web2.
-- Configured the intended secure website access scenario.
+![User 5 Roaming Profile](Screenshots/02-Active-Directory-GPO/08-User5-Roaming-Profile.png)
 
-**Note:** A valid HTTPS deployment also requires the correct IIS HTTPS binding and appropriate client trust configuration.
+![Group Policy Software Deployment](Screenshots/02-Active-Directory-GPO/09-Group-Policy-Software-Deployment.png)
 
-## 4. Child Domain and Cross-Domain Access
+![Client Installed Software](Screenshots/02-Active-Directory-GPO/10-Client-Installed-Software.png)
 
-Configured the `ALEX.ITI.LOCAL` child domain.
+### 2. DNS Configuration
 
-The main objective was to allow users in the Alexandria branch to access resources in the root domain.
+DNS was configured to support name resolution for the hosted websites.
 
-### Implementation
+This section includes:
 
-- Created the child domain.
-- Joined PC2 to the child domain.
-- Assigned User6 to `ALEX.ITI.LOCAL`.
-- Tested access to ITI.LOCAL resources.
-- Tested access to `https://www.web2.com` from the child-domain client.
+- Forward Lookup Zone configuration for Web1 and Web2.
+- DNS Zone Transfer configuration.
+- Secondary DNS Zone configuration.
+- Browser validation of Web2 through the secondary DNS configuration.
 
-## 5. Workgroup, FTP, and Remote Desktop
+**Screenshots**
 
-Configured PC4 as a workgroup computer outside the Active Directory domain.
+![Web1 Forward Lookup Zone](Screenshots/03-DNS-Configuration/11-DNS-Web1-Forward-Lookup-Zone.png)
 
-### FTP Configuration
+![Web2 Forward Lookup Zone](Screenshots/03-DNS-Configuration/12-DNS-Web2-Forward-Lookup-Zone.png)
 
-Created a dedicated local account:
+![Web1 Zone Transfer](Screenshots/03-DNS-Configuration/13-DNS-Web1-Zone-Transfer.png)
 
-`ftpuser`
+![Web2 Zone Transfer](Screenshots/03-DNS-Configuration/14-DNS-Web2-Zone-Transfer.png)
 
-Configured IIS FTP to provide access to the server's IIS log files.
+![Secondary DNS Zone Configuration](Screenshots/03-DNS-Configuration/15-DNS-Secondary-Zone-Configuration.png)
 
-Implementation included:
+![Web2 Secondary DNS Browser Test](Screenshots/03-DNS-Configuration/16-Web2-Secondary-DNS-Browser-Test.png)
 
-- FTP site configuration in IIS.
-- FTP authentication and authorization rules.
-- NTFS folder permissions.
-- FTP client connection from PC4.
-- Retrieving IIS log files from the web server.
+### 3. IIS Web Server
 
-### Remote Desktop
+Internet Information Services (IIS) was configured to host two websites:
 
-Configured remote access from PC4 to the IIS Web Server.
+- `www.web1.com`
+- `www.web2.com`
 
-The scenario uses User7, a local workgroup account, to access the web server remotely with the required administrative permissions.
+The implementation includes website configuration, website content files, and creation of a self-signed certificate for Web2.
 
-## 6. Branch Office and RODC
+**Screenshots**
 
-Implemented a Read-Only Domain Controller for the Alexandria branch.
+![IIS Web1 Site Settings](Screenshots/04-IIS-Web-Server/17-IIS-Web1-Site-Settings.png)
 
-**RODC IP:** `10.158.250.37`
+![IIS Web2 Site Settings](Screenshots/04-IIS-Web-Server/18-IIS-Web2-Site-Settings.png)
 
-### RODC Features
+![IIS Self Signed Certificate](Screenshots/04-IIS-Web-Server/19-IIS-Self-Signed-Certificate.png)
 
-- Read-only Active Directory database.
-- Password Replication Policy (PRP).
-- Branch-office authentication.
-- Controlled credential caching.
-- Delegated administration.
+![IIS Website Content Files](Screenshots/04-IIS-Web-Server/20-IIS-Website-Content-Files.png)
 
-### User Permissions
+![Web1 Browser Validation](Screenshots/04-IIS-Web-Server/21-Web1-Browser-Validation.png)
 
-**User8**
+### 4. Child Domain – Alexandria Branch
 
-- Can log in to the RODC.
-- Can shut down the RODC.
-- Cannot create domain users.
+A child domain named `ALEX.ITI.LOCAL` was configured under the root domain `ITI.LOCAL`.
 
-**User9**
+This section demonstrates the child domain environment and a Web2 access test from the branch.
 
-- Can log in to PC3.
-- Credentials are intended to be replicated and cached on the RODC.
-- Supports branch authentication scenarios.
+**Screenshots**
 
-## 7. Windows Deployment Services (WDS)
+![Child Domain User 6 System Info](Screenshots/05-Child-Domain/22-Child-Domain-User6-System-Info.png)
 
-Configured Windows Deployment Services outside the Active Directory domain.
+![Child Domain Web2 Access Test](Screenshots/05-Child-Domain/23-Child-Domain-Web2-Access-Test.png)
 
-### Implementation
+### 5. FTP and Remote Desktop Administration
 
-- Installed and configured WDS.
-- Configured the deployment server.
-- Added boot and installation images.
-- Configured PXE network boot.
-- Tested the PXE boot process.
-- Reached the Windows Setup environment through network deployment.
+This section demonstrates FTP configuration and remote administration.
 
-**WDS Server IP:** `192.168.207.128`
+Implemented tasks include:
 
-The documented tests demonstrate successful access to the Windows Setup stage; a completed operating system installation is not shown.
+- Creating a local user account on PC4.
+- Creating an FTP user account on the web server.
+- Configuring an IIS FTP site.
+- Setting FTP authorization rules.
+- Configuring NTFS folder permissions.
+- Testing FTP file transfer.
+- Establishing a Remote Desktop connection.
+- Using Server Manager for remote server administration.
 
-## 8. Windows Server Update Services (WSUS)
+**Screenshots**
 
-Integrated WSUS into the ITI.LOCAL domain to provide centralized Windows update management.
+![PC4 Local User 7 Account](Screenshots/06-FTP-RDP/24-PC4-Local-User7-Account.png)
 
-### WSUS Objectives
+![Web Server FTP User Account](Screenshots/06-FTP-RDP/25-Web-Server-FTP-User-Account.png)
 
-- Synchronize updates from Microsoft Update.
-- Review available updates.
-- Approve or decline updates.
-- Configure domain clients to use the internal WSUS server.
-- Monitor update deployment and client status.
+![IIS FTP Site Configuration](Screenshots/06-FTP-RDP/26-IIS-FTP-Site-Configuration.png)
 
-### Group Policy Integration
+![FTP Authorization Rules](Screenshots/06-FTP-RDP/27-FTP-Authorization-Rules.png)
 
-The relevant policy settings are located under:
+![FTP NTFS Folder Permissions](Screenshots/06-FTP-RDP/28-FTP-NTFS-Folder-Permissions.png)
 
-```text
-Computer Configuration
-    └── Policies
-        └── Administrative Templates
-            └── Windows Components
-                └── Windows Update
-```
+![FTP Client File Transfer Test](Screenshots/06-FTP-RDP/29-FTP-Client-File-Transfer-Test.png)
 
-Important settings:
+![PC4 Remote Desktop Connection](Screenshots/06-FTP-RDP/30-PC4-Remote-Desktop-Connection.png)
 
-- Configure Automatic Updates.
-- Specify intranet Microsoft update service location.
+![Remote Server Manager Session](Screenshots/06-FTP-RDP/31-Remote-Server-Manager-Session.png)
 
-The intended design uses Active Directory Group Policy to configure domain-joined computers to communicate with the internal WSUS server.
+### 6. Read-Only Domain Controller (RODC)
+
+The RODC configuration demonstrates read-only domain controller functionality and password replication policy management.
+
+This section includes:
+
+- User 8 session on the RODC environment.
+- Login restriction testing.
+- Password Replication Policy configuration.
+- Advanced Password Replication Policy view.
+
+**Screenshots**
+
+![RODC User 8 Session](Screenshots/07-RODC/32-RODC-User8-Session.png)
+
+![RODC Login Restriction Test](Screenshots/07-RODC/33-RODC-Login-Restriction-Test.png)
+
+![RODC Password Replication Policy](Screenshots/07-RODC/34-RODC-Password-Replication-Policy.png)
+
+![RODC Password Replication Advanced View](Screenshots/07-RODC/35-RODC-Password-Replication-Advanced-View.png)
+
+### 7. Windows Deployment Services (WDS)
+
+Windows Deployment Services was configured to support network-based Windows deployment.
+
+The documented steps include:
+
+- WDS server configuration.
+- Adding boot and install images.
+- Testing the PXE boot process.
+- Reaching the Windows Setup screen.
+
+**Screenshots**
+
+![WDS Server Configuration](Screenshots/08-WDS/36-WDS-Server-Configuration.png)
+
+![WDS Boot and Install Images](Screenshots/08-WDS/37-WDS-Boot-and-Install-Images.png)
+
+![WDS PXE Boot Process](Screenshots/08-WDS/38-WDS-PXE-Boot-Process.png)
+
+![WDS Windows Setup Screen](Screenshots/08-WDS/39-WDS-Windows-Setup-Screen.png)
+
+*Note: The screenshots document the PXE boot process up to the Windows Setup screen. They do not demonstrate a completed Windows installation.*
+
+### 8. Windows Server Update Services (WSUS)
+
+WSUS was covered as part of the project to demonstrate centralized Windows update management within the domain environment.
+
+*Note: This section is documented in the project report; no WSUS screenshot is included in the Screenshots folder.*
+
+---
 
 ## Project Structure
 
-The GitHub repository can be organized as follows:
-
 ```text
-Windows-Server-Network/
-│
-├── README.md
+Windows-Server-2022-Network-Infrastructure/
 │
 ├── Documentation/
-│   └── ITI_LOCAL_Project_Documentation.pdf
+│   └── Windows-Server-2022-Project-Report.pdf
 │
 ├── Screenshots/
-│   ├── Architecture/
-│   ├── Active-Directory/
-│   ├── Group-Policy/
-│   ├── DNS-IIS/
-│   ├── FTP-RDP/
-│   ├── RODC/
-│   ├── WDS/
-│   └── WSUS/
+│   ├── 01-Network-Architecture/
+│   ├── 02-Active-Directory-GPO/
+│   ├── 03-DNS-Configuration/
+│   ├── 04-IIS-Web-Server/
+│   ├── 05-Child-Domain/
+│   ├── 06-FTP-RDP/
+│   ├── 07-RODC/
+│   └── 08-WDS/
 │
-└── LICENSE
+└── README.md
 ```
-
-*This is a suggested repository structure, not a list of files included in the original project.*
 
 ## Learning Outcomes
 
 Through this project, we gained practical experience in:
 
-- Windows Server administration.
-- Active Directory architecture and management.
-- Multi-domain environments.
-- Group Policy implementation.
-- DNS configuration and replication.
-- IIS website hosting.
-- SSL certificate configuration.
-- FTP services and file permissions.
-- Remote Desktop administration.
-- Read-Only Domain Controllers.
-- PXE-based operating system deployment.
-- Centralized patch management.
+- Designing a Windows Server network infrastructure.
+- Managing Active Directory domains, users, and computers.
+- Applying Group Policy restrictions and software deployment.
+- Configuring DNS zones and zone transfers.
+- Hosting websites using IIS.
+- Configuring FTP access and permissions.
+- Performing remote server administration.
+- Understanding RODC configuration and password replication policies.
+- Configuring network-based deployment using WDS.
+- Understanding centralized update management using WSUS.
 
 ## Project Team
 
@@ -349,20 +258,14 @@ Through this project, we gained practical experience in:
 - Youssef Mohammed Ahmed Fouad
 - Ereny Romany Makram
 
-### Supervisor
+**Supervisor:** Dr. Mohamed AboSehly
 
-**Dr. Mohamed AboSehly**
-
-### Institution
-
-**Information Technology Institute (ITI)**
+**Institution:** Information Technology Institute (ITI)
 
 System Administration Track
 
+---
+
 ## Conclusion
 
-This project demonstrates the design and implementation of a Windows Server 2022 network infrastructure connecting headquarters and the Alexandria branch.
-
-It combines Active Directory, Group Policy, DNS, IIS, FTP, RODC, WDS, and WSUS into an integrated enterprise-style lab environment.
-
-The project provided practical experience in Windows Server infrastructure design, network administration, centralized management, and enterprise IT services.
+This project provided hands-on experience in designing and implementing a Windows Server 2022 network infrastructure for a multi-site environment. It brought together several core Windows Server administration services and demonstrated their configuration through practical scenarios and documented screenshots.
